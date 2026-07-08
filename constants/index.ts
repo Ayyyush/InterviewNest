@@ -1,8 +1,8 @@
 // import { CreateAssistantDTO } from "@vapi-ai/web/dist/api";
 import { z } from "zod";
-import { CreateAssistantDTO, CreateWorkflowDTO } from "@vapi-ai/web/dist/api";
-
-export const generator: CreateWorkflowDTO = {
+// import { CreateAssistantDTO, CreateWorkflowDTO } from "@vapi-ai/web/dist/api";
+import { CreateAssistantDTO } from "@vapi-ai/web/dist/api";
+export const generator: any = {
   "name": "jsm_interview_prep",
   "nodes": [
     {
@@ -351,7 +351,7 @@ export const mappings = {
   "aws amplify": "amplify",
 };
 
-export const interviewer: CreateAssistantDTO = {
+export const interviewer: any = {
   name: "Interviewer",
   firstMessage:
     "Hello! Thank you for taking the time to speak with me today. I'm excited to learn more about you and your experience.",
