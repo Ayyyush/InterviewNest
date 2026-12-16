@@ -66,6 +66,9 @@ export async function createFeedback(params: CreateFeedbackParams) {
 }
 
 export async function getInterviewsByUserId(userId: string): Promise<Interview[] | null> {
+    // Logged-out render: Firestore rejects `undefined` in a where() clause.
+    if (!userId) return [];
+
     const interviews = await db
         .collection('interviews')
         .where('userId', '==', userId)
@@ -80,6 +83,7 @@ export async function getInterviewsByUserId(userId: string): Promise<Interview[]
 
 export async function getLatestInterviews(params: GetLatestInterviewsParams): Promise<Interview[] | null> {
     const {userId, limit = 20} = params;
+    if (!userId) return [];
 
     const interviews = await db
         .collection('interviews')
