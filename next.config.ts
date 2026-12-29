@@ -11,8 +11,10 @@ const serverActionsAllowedOrigins = (process.env.SERVER_ACTIONS_ALLOWED_ORIGINS 
     .filter(Boolean);
 
 const nextConfig: NextConfig = {
-    // Emit a self-contained server (.next/standalone) for the Docker image.
-    output: "standalone",
+    // Emit a self-contained server (.next/standalone) ONLY for the Docker image.
+    // Azure App Service runs `next start`, which is incompatible with standalone
+    // output, so enable it only when DOCKER_BUILD=true is set during the build.
+    ...(process.env.DOCKER_BUILD === "true" && { output: "standalone" as const }),
     eslint: {
         ignoreDuringBuilds: true,
     },
