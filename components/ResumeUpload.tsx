@@ -3,20 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
-
-// We import pdf.js, the tool that knows how to read words out of a PDF file.
 import * as pdfjsLib from "pdfjs-dist";
 
-// pdf.js needs a helper "worker" to do its reading. We point it at the
-// matching worker file served from a CDN (a public file host). Using the
-// library's own version number keeps the worker and library in sync.
 pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
 
-// This is a CLIENT component ("use client") because it needs clicks,
-// file uploads, and state -- just like your Agent component.
-// It receives userId as a prop from the server page that wraps it.
 const ResumeUpload = ({ userId }: { userId: string }) => {
     const router = useRouter();
 
@@ -98,33 +90,59 @@ const ResumeUpload = ({ userId }: { userId: string }) => {
         }
     };
 
-    return (
-        <section className="flex flex-col gap-6 mt-8 max-w-xl">
-            <h2>Start an Interview from your Resume</h2>
-            <p className="text-lg">
-                Upload your resume as a PDF. We&apos;ll read it and create interview
-                questions based on your skills, projects, and experience.
-            </p>
+return (
+        <section className="card-cta flex flex-col md:flex-row items-center gap-8 px-6 sm:px-10 lg:px-16 py-8 lg:py-10 mt-8 overflow-hidden rounded-3xl">
+            <div className="flex flex-col gap-6 max-w-lg text-center md:text-left items-center md:items-start">
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold">
+                    Start an Interview from your Resume
+                </h2>
+                <p className="text-base sm:text-lg">
+                    Upload your resume as a PDF. We&apos;ll read it and create
+                    interview questions based on your skills, projects, and experience.
+                </p>
+                
+                {/* Buttons: stacked & full-width on mobile, side-by-side from sm up */}
+                <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                    <label className="btn-primary cursor-pointer w-full sm:w-52 h-12 flex items-center justify-center rounded-full text-center text-base font-semibold">
+                        {fileName ? "PDF Selected" : "Choose PDF resume"}
+                        <input
+                            type="file"
+                            accept="application/pdf"
+                            className="hidden"
+                            onChange={handleFileChange}
+                        />
+                    </label>
 
-            <div className="flex flex-row gap-3 max-sm:flex-col">
-                <label className="btn-primary cursor-pointer w-52 h-12 flex items-center justify-center rounded-full text-center text-base font-semibold">
-                    {fileName ? "PDF Selected" : "Choose PDF resume"}
-                    <input
-                        type="file"
-                        accept="application/pdf"
-                        className="hidden"
-                        onChange={handleFileChange}
-                    />
-                </label>
+                    <Button
+                        onClick={handleGenerate}
+                        disabled={!resumeText || isLoading}
+                        className="btn-primary w-full sm:w-52 h-12 flex items-center justify-center rounded-full text-base font-semibold disabled:opacity-100"
+                    >
+                        {isLoading ? "Generating..." : "Generate Interview"}
+                    </Button>
+                </div>
+                {!resumeText && (
+                    <p className="text-sm text-light-400">
+                        Please upload a PDF resume to enable interview generation.
+                    </p>
+                )}
 
-                <Button
-                    onClick={handleGenerate}
-                    disabled={!resumeText || isLoading}
-                    className="btn-primary w-52 h-12 flex items-center justify-center rounded-full text-base font-semibold disabled:opacity-100"
-                >
-                    {isLoading ? "Generating..." : "Generate Interview"}
-                </Button>
+                {fileName && (
+                    <p className="text-sm text-light-400 truncate max-w-full">
+                        Selected: {fileName}
+                    </p>
+                )}
             </div>
+
+            {/* Resume-themed illustration: hidden on phones, scales on larger screens */}
+            {/* Robot image: hidden on phones, scales within its space on larger screens */}
+            <Image
+                src="/image.png"
+                alt="robot"
+                width={400}
+                height={400}
+                className="hidden md:block w-40 lg:w-80 max-w-full h-auto object-contain shrink"
+            />
         </section>
     );
 };

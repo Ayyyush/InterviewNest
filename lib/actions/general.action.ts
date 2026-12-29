@@ -107,6 +107,40 @@ export async function getInterviewById(id: string): Promise<Interview | null> {
 
     return interview.data() as Interview | null;
 }
+export async function getFeedbacksByUserId(
+    userId: string
+): Promise<Feedback[] | null> {
+    const feedbacks = await db
+        .collection("feedback")
+        .where("userId", "==", userId)
+        .get();
+
+    if (feedbacks.empty) return [];
+
+    // Sort by date ascending (oldest -> newest) so charts read left-to-right in time.
+    const rows = feedbacks.docs
+        .map((doc) => ({ id: doc.id, ...doc.data() }))
+        .sort(
+            (a: any, b: any) =>
+                new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        ) as Feedback[];
+
+    return rows;
+}
+
+export async function getInterviewsByIds(
+    ids: string[]
+): Promise<Record<string, Interview>> {
+    const map: Record<string, Interview> = {};
+    await Promise.all(
+        ids.map(async (id) => {
+            const snap = await db.collection("interviews").doc(id).get();
+            if (snap.exists) map[id] = { id: snap.id, ...snap.data() } as Interview;
+        })
+    );
+    return map;
+}
+
 
 export async function getFeedbackByInterviewId(params: GetFeedbackByInterviewIdParams): Promise<Feedback | null> {
     const { interviewId, userId} = params;

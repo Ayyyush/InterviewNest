@@ -23,7 +23,7 @@ export async function POST(request: Request) {
             );
         }
 
-        // The chef (Gemini) reads the resume and writes questions from it.
+        // The (Gemini) reads the resume and writes questions from it.
         const { text: questions } = await generateText({
             // model: google("gemini-2.0-flash-001"),
             model: google("gemini-2.5-flash"),
@@ -45,8 +45,6 @@ export async function POST(request: Request) {
         });
 
         // Wrap everything into one interview package and file it in the
-        // Interviews drawer -- identical shape to your existing route so the
-        // rest of the app (cards, interview page, feedback) works unchanged.
         const interview = {
             role: "Resume-based Interview",
             type: "mixed",
